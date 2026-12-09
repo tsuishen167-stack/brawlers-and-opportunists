@@ -1,5 +1,8 @@
 # Brawlers and Opportunists
 
+ど素人がギリギリ理解できるコード
+(Code a complete beginner can just barely understand.)
+
 **Next mission: save the fleeing type.**
 In every version so far, the ones who run away grow at first — then fade out.
 Can a rule change keep them alive?
@@ -27,7 +30,8 @@ who multiplies into the next generation.
 ## Run
 
 ```
-python3 sim.py
+python3 sim.py        # the simulation, with dice
+python3 sim_math.py   # the same world, no dice — pure averages
 ```
 
 No libraries needed. Python 3 only.
@@ -63,6 +67,17 @@ The whole story in three lines:
 - Fighting is a bad deal (0.58) — that is why brawlers shrink when there are only brawlers.
 - Robbing the fleeing is the best deal (2.0) — that is why fighters and the cruel hunt them.
 - The fleeing type's good life (1.5) needs other fleeing types — but there are only 140 of them, so most of its meetings are the 0.5 kind. That is the math of why it fades.
+
+## sim_math.py — the same world, no dice
+
+`sim_math.py` skips the dice. Each type's average score is worked out
+from the meeting table above, and types with above-average scores grow.
+
+It runs 200 steps and settles at the same ending as the simulation:
+
+```
+brawlers 0.628 / fleeing 0.0 / cruel 0.372
+```
 
 ## Saving the fleeing type (tested)
 
