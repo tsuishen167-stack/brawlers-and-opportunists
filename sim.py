@@ -1,56 +1,86 @@
 import random
 
 N = 1000     # 全員の人数
-GEN = 30     # 何世代やるか
-RUNS = 100   # 何回シミュレーションするか
+GEN = 60     # 何世代やるか
+RUNS = 50    # 何回シミュレーションするか
+V = 1.0      # 食べ物の価値
+C = 0.6      # 殴り合いのケガの代償
+LIMIT = 0.5  # 乱暴者の割合の介入ライン
+K = 2.0      # 圧力の強さ
+P = 1.0      # 介入された乱暴者の罰
+I = 0.2      # 介入する側のコスト
 
-# 襲われたとき生き残る確率
-SURV = {
-    "地": 0.75,  # 地元(地の利)
-    "外": 0.25,  # よそ者
-    "逃": 0.50,  # 日和見(逃げる)
-    "冷": 0.50,  # 日和見(冷酷)
-}
+# 襲われたとき生き残る確率(全員同じ)
+SURV = {"乱": 0.5, "逃": 0.5, "冷": 0.5}
 NAME = {
-    "地": "地元の乱暴者",
-    "外": "よそ者の乱暴者",
+    "乱": "乱暴者",
     "逃": "日和見(逃げる)",
     "冷": "日和見(冷酷)",
 }
+BR = ("乱",)        # 乱暴者
+OP = ("逃", "冷")   # 日和見
 
 def attacks(me, other):
     # 自分が相手を襲うか決める
-    if me in ("地", "外"):
+    if me in BR:
         return True  # 乱暴者は必ず襲う
     if me == "冷":
-        # 死亡率が高い相手だけ狙う
+        # 死にやすい相手だけ狙う
         return (1 - SURV[other]) >= 0.5
     return False  # 逃げる人は戦わない
 
+def pressure(pop):
+    # 乱暴者が多いほど圧力が強い
+    r = sum(1 for x in pop if x in BR) / len(pop)
+    return min(1.0, max(0.0, (r - LIMIT) * K))
+
 def one_gen(pop):
     random.shuffle(pop)  # ランダムに並べる
-    nxt = []
+    q = pressure(pop)  # 介入する確率
+    w = [0.0] * len(pop)  # 点数
     for i in range(0, len(pop) - 1, 2):
         a, b = pop[i], pop[i + 1]
-        a_hit = attacks(a, b)  # aがbを襲う?
-        b_hit = attacks(b, a)  # bがaを襲う?
-        # 襲われた側は確率で死ぬ
-        b_dead = a_hit and random.random() > SURV[b]
-        a_dead = b_hit and random.random() > SURV[a]
+        # 日和見が乱暴者に会ったら介入するか
+        a_in = a in OP and b in BR
+        b_in = b in OP and a in BR
+        a_in = a_in and random.random() < q
+        b_in = b_in and random.random() < q
+        if a_in or b_in:
+            # 介入:乱暴者に罰、日和見にコスト
+            fa, fb = (-I, -P) if a_in else (-P, -I)
+            w[i] = max(0.05, 1 + fa)
+            w[i + 1] = max(0.05, 1 + fb)
+            continue  # 殺し合いは起きない
+        ah = attacks(a, b)  # aがbを襲う?
+        bh = attacks(b, a)  # bがaを襲う?
+        a_dead = bh and random.random() > SURV[a]
+        b_dead = ah and random.random() > SURV[b]
+        fa = fb = 0.0
+        if ah and bh:
+            # 殴り合い:ケガの代償
+            fa = fb = -C
+            if a_dead and not b_dead:
+                fb += V
+            elif b_dead and not a_dead:
+                fa += V
+            elif not a_dead:
+                fa += V / 2
+                fb += V / 2
+        elif ah:
+            fa = V  # aが奪う
+        elif bh:
+            fb = V  # bが奪う
+        else:
+            fa = fb = V / 2  # 分け合う
         if not a_dead:
-            nxt.append(a)
+            w[i] = max(0.05, 1 + fa)
         if not b_dead:
-            nxt.append(b)
-        # 相手を倒したら食べ物で増える
-        if b_dead and not a_dead:
-            nxt.append(a)
-        if a_dead and not b_dead:
-            nxt.append(b)
-    # 人数をNに戻す
-    return random.choices(nxt, k=N)
+            w[i + 1] = max(0.05, 1 + fb)
+    # 点数が高い人ほど次世代に増える
+    return random.choices(pop, weights=w, k=N)
 
 def one_run():
-    pop = ["地"] * 500 + ["外"] * 300
+    pop = ["乱"] * 800
     pop += ["逃"] * 140 + ["冷"] * 60
     for _ in range(GEN):
         pop = one_gen(pop)

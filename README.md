@@ -9,18 +9,20 @@ A small Python simulation you run in the terminal.
 
 ## Idea
 
-1000 people compete for food. Each generation,
-people are paired at random. A brawler attacks,
-and the attacked person survives by chance.
+1000 people compete for food over 60 generations.
+Each generation, people are paired at random and points decide
+who multiplies into the next generation.
 
-| Group | Share | Behavior |
+| Group | Start | Behavior |
 |---|---|---|
-| Native brawler (地元の乱暴者) | 50% | Always attacks. High survival (home advantage). |
-| Outsider brawler (よそ者の乱暴者) | 30% | Always attacks. Low survival. |
-| Opportunist (日和見主義) | 20% | Mostly runs away. Some are cruel and only attack weak targets. |
+| Brawler (乱暴者) | 800 | Always attacks. |
+| Opportunist, fleeing (日和見・逃げる) | 140 | Never fights. Shares food when it can. |
+| Opportunist, cruel (日和見・冷酷) | 60 | Attacks everyone, and intervenes against brawlers. |
 
-Whoever wins a fight gets food and multiplies.
-At the end of each generation, the population is reset to 1000.
+- Stealing from the gentle pays. Brawler vs brawler costs injuries.
+- The dead score zero. Higher points, more children next generation.
+- When brawlers pass half the population, opportunists intervene:
+  the brawler is punished, the intervener pays a small cost.
 
 ## Run
 
@@ -30,40 +32,7 @@ python3 sim.py
 
 No libraries needed. Python 3 only.
 
-## Change the rules
-
-Edit the top of `sim.py`:
-
-- `N`: population size
-- `GEN`: number of generations
-- `RUNS`: number of simulations
-- `SURV`: survival rate when attacked, per group
-
-## Next ideas
-
-- Betrayal and other strategies
-- A reason for the outsiders' high death rate
-
-## Sample output
-
-```
-30世代後の平均人数
- 地元の乱暴者:1000.0人
- よそ者の乱暴者:0.0人
- 日和見(逃げる):0.0人
- 日和見(冷酷):0.0人
-```
-
-After 30 generations, the native brawlers take everything.
-Home advantage (75% survival when attacked) decides the world.
-
-## Versions and results
-
-- `sim.py` (v1) — direct multiplication. Natives take all 1000.
-- `sim_v2.py` — points decide the next generation. Balance appears at fight cost C ≈ 1.5.
-- `sim_v3.py` — opportunists intervene when brawlers pass a limit. Natives 892, cruel opportunists 94.
-- `sim_v4.py` — outsiders' survival raised to 0.40. Outsiders still die out at every setting.
-- `sim_v5.py` — three types, equal survival (0.5) for all. The balance finally holds:
+## Result (50 runs, after 60 generations)
 
 ```
 60世代後の平均人数
@@ -72,6 +41,20 @@ Home advantage (75% survival when attacked) decides the world.
  日和見(冷酷):568.1人
 ```
 
-With equal survival, the cruel opportunists — who attack everyone
-and also intervene — end up on top. The fleeing type still dies out:
-never fighting means never gaining food.
+With equal survival (0.5) for all, the cruel opportunists end on top.
+The fleeing type dies out around generation 38 — not by being killed
+(it dies the least of all), but by never earning food.
+
+## Saving the fleeing type (tested)
+
+Give running away a real meaning: when attacked, the fleeing type
+escapes completely with probability ESCAPE (no death, no food stolen).
+
+- ESCAPE 0.2 → brawlers 461, fleeing 238, cruel 301 — all three survive
+- ESCAPE 0.3 → brawlers 457, fleeing 394, cruel 150 — all three survive
+- ESCAPE 0.5 → fleeing takes over (622)
+
+## Change the rules
+
+Edit the top of `sim.py`: `N`, `GEN`, `RUNS`, `V`, `C`,
+and the intervention set `LIMIT`, `K`, `P`, `I`.
