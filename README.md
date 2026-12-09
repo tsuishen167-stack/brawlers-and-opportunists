@@ -45,6 +45,25 @@ With equal survival (0.5) for all, the cruel opportunists end on top.
 The fleeing type dies out around generation 38 — not by being killed
 (it dies the least of all), but by never earning food.
 
+## Simple math — what one meeting is worth
+
+Average score from one meeting (v5 rules, survival 0.5 for all).
+Higher score = more children in the next generation.
+
+| Meeting | Your average score |
+|---|---|
+| Fighter vs fighter | **0.58** |
+| Fighter vs fleeing | **2.0** |
+| Fleeing vs fighter | **0.5** |
+| Fleeing vs fleeing | **1.5** |
+| Cruel vs anyone | Same as fighter — plus the intervention bonus |
+
+The whole story in three lines:
+
+- Fighting is a bad deal (0.58) — that is why brawlers shrink when there are only brawlers.
+- Robbing the fleeing is the best deal (2.0) — that is why fighters and the cruel hunt them.
+- The fleeing type's good life (1.5) needs other fleeing types — but there are only 140 of them, so most of its meetings are the 0.5 kind. That is the math of why it fades.
+
 ## Saving the fleeing type (tested)
 
 Give running away a real meaning: when attacked, the fleeing type
